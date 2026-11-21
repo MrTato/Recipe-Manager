@@ -15,7 +15,7 @@ function register_instruction_box() {
 add_action( 'add_meta_boxes_rm_recipe', __NAMESPACE__ . '\\register_instruction_box' );
 
 function render_instruction_row( $index, $step = array() ) {
-	$step = wp_parse_args( $step, array( 'text' => '', 'image_id' => 0, 'group' => '' ) );
+	$step = wp_parse_args( $step, array( 'text' => '', 'image_id' => 0, 'recipe' => '', 'group' => '' ) );
 	$image_id = absint( $step['image_id'] );
 	$image = $image_id ? wp_get_attachment_image_src( $image_id, 'medium' ) : false;
 	?>
@@ -27,7 +27,11 @@ function render_instruction_row( $index, $step = array() ) {
 				<span class="rm-step-section-title"><?php esc_html_e( 'Instruction', 'recipe-manager-core' ); ?></span>
 				<textarea rows="3" name="rm_steps[<?php echo esc_attr( $index ); ?>][text]" data-step-field="text"><?php echo esc_textarea( $step['text'] ); ?></textarea>
 			</label>
-			<p class="rm-step-error" data-step-error role="alert" hidden><?php esc_html_e( 'Enter instruction text for this step, or clear its image and group.', 'recipe-manager-core' ); ?></p>
+			<p class="rm-step-error" data-step-error role="alert" hidden><?php esc_html_e( 'Enter instruction text for this step, or clear its image, recipe, and group.', 'recipe-manager-core' ); ?></p>
+			<label class="rm-step-group-field">
+				<span><?php esc_html_e( 'Recipe (optional)', 'recipe-manager-core' ); ?></span>
+				<input type="text" name="rm_steps[<?php echo esc_attr( $index ); ?>][recipe]" data-step-field="recipe" value="<?php echo esc_attr( $step['recipe'] ); ?>" autocomplete="off" aria-describedby="rm-step-group-help" />
+			</label>
 			<label class="rm-step-group-field">
 				<span><?php esc_html_e( 'Group (optional)', 'recipe-manager-core' ); ?></span>
 				<input type="text" name="rm_steps[<?php echo esc_attr( $index ); ?>][group]" data-step-field="group" value="<?php echo esc_attr( $step['group'] ); ?>" autocomplete="off" aria-describedby="rm-step-group-help" />
@@ -59,7 +63,7 @@ function render_instruction_box( $post ) {
 		<details class="rm-instruction-help">
 			<summary><?php esc_html_e( 'Instruction entry help', 'recipe-manager-core' ); ?></summary>
 		<p><?php esc_html_e( 'Add instructions in cooking order. Images are optional. Step numbers update automatically when you reorder steps.', 'recipe-manager-core' ); ?></p>
-		<p id="rm-step-group-help"><?php esc_html_e( 'Grouping is optional. Use any group name, such as Prepare chicken or Make sauce. Reuse a name for related steps and move them together to show one subtitle. Leave it blank for ungrouped steps. Step numbers continue across all groups.', 'recipe-manager-core' ); ?></p>
+		<p id="rm-step-group-help"><?php esc_html_e( 'Recipe and Group are optional. Recipe is the parent subtitle, such as Beefsteak or Rice. Group is a smaller subtitle within that recipe, such as Prepare vegetables or Make sauce. Repeat both names on related steps and move them together. Leave either field blank when not needed. Editor step numbers show the overall order. On the public recipe page, numbering restarts for each Recipe and continues across its Groups.', 'recipe-manager-core' ); ?></p>
 		</details>
 		<noscript><p><?php esc_html_e( 'Enable JavaScript to add, remove, or reorder steps and choose images. Existing instruction text can still be edited and saved.', 'recipe-manager-core' ); ?></p></noscript>
 		<div data-step-rows>

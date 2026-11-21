@@ -130,10 +130,10 @@ function rm_get_recipe_ingredients( $recipe_id ) {
  * Get ordered steps; derive displayed step numbers from the returned indexes.
  *
  * Empty/malformed text rows are omitted. Missing, deleted, or non-image
- * attachments become image_id 0. Group labels default to an empty string.
+ * attachments become image_id 0. Recipe and group labels default to an empty string.
  *
  * @param int|string $recipe_id Recipe post ID.
- * @return array<int, array{text: string, image_id: int, group: string}>
+ * @return array<int, array{text: string, image_id: int, recipe: string, group: string}>
  */
 function rm_get_recipe_steps( $recipe_id ) {
 	$stored = rm_recipe_meta_value( $recipe_id, '_rm_steps' );
@@ -153,7 +153,7 @@ function rm_get_recipe_steps( $recipe_id ) {
 		if ( $image_id && ( 'attachment' !== get_post_type( $image_id ) || ! wp_attachment_is_image( $image_id ) || 'trash' === get_post_status( $image_id ) ) ) {
 			$image_id = 0;
 		}
-		$steps[] = array( 'text' => $text, 'image_id' => $image_id, 'group' => rm_recipe_meta_text( $row['group'] ?? '' ) );
+		$steps[] = array( 'text' => $text, 'image_id' => $image_id, 'recipe' => rm_recipe_meta_text( $row['recipe'] ?? '' ), 'group' => rm_recipe_meta_text( $row['group'] ?? '' ) );
 	}
 	return $steps;
 }

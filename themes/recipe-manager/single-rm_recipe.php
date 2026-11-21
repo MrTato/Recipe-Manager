@@ -69,15 +69,24 @@ $units = \RecipeManager\Core\get_units();
 		</section>
 		<section class="recipe-instructions" aria-labelledby="instructions-heading">
 			<h2 id="instructions-heading"><?php esc_html_e( 'Instructions', 'recipe-manager' ); ?></h2>
-			<?php $previous_group = null; foreach ( $steps as $index => $step ) :
-				if ( $step['group'] !== $previous_group ) {
+			<?php $previous_recipe = null; $previous_group = null; $recipe_step_number = 0; foreach ( $steps as $step ) :
+				$recipe_changed = $step['recipe'] !== $previous_recipe;
+				$recipe_step_number = $recipe_changed ? 1 : $recipe_step_number + 1;
+				if ( $recipe_changed || $step['group'] !== $previous_group ) {
 					if ( null !== $previous_group ) { echo '</ol>'; }
-					if ( '' !== $step['group'] ) { echo '<h3 class="group-heading">' . esc_html( $step['group'] ) . '</h3>'; }
-					echo '<ol role="list" class="step-list" start="' . esc_attr( $index + 1 ) . '">';
+					if ( $recipe_changed && '' !== $step['recipe'] ) {
+						echo '<h3 class="group-heading instruction-recipe-heading">' . esc_html( $step['recipe'] ) . '</h3>';
+					}
+					if ( '' !== $step['group'] ) {
+						$heading_tag = '' !== $step['recipe'] ? 'h4' : 'h3';
+						echo '<' . $heading_tag . ' class="group-heading instruction-group-heading">' . esc_html( $step['group'] ) . '</' . $heading_tag . '>';
+					}
+					echo '<ol role="list" class="step-list" start="' . esc_attr( $recipe_step_number ) . '">';
+					$previous_recipe = $step['recipe'];
 					$previous_group = $step['group'];
 				} ?>
 				<li class="recipe-step <?php echo $step['image_id'] ? 'has-image' : ''; ?>">
-					<span class="step-number" aria-hidden="true"><?php echo esc_html( $index + 1 ); ?></span>
+					<span class="step-number" aria-hidden="true"><?php echo esc_html( $recipe_step_number ); ?></span>
 					<?php if ( $step['image_id'] ) : ?><div class="step-photo"><?php echo wp_get_attachment_image( $step['image_id'], 'medium', false, array( 'loading' => 'lazy' ) ); ?></div><?php endif; ?>
 					<div class="step-text"><?php echo nl2br( esc_html( $step['text'] ) ); ?></div>
 				</li>

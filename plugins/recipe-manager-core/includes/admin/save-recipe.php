@@ -111,7 +111,7 @@ add_action( 'admin_notices', __NAMESPACE__ . '\\show_ingredient_save_error' );
 /**
  * Validate all steps before replacing the stored collection.
  *
- * @return array|\WP_Error Ordered steps containing text, attachment IDs, and optional group labels.
+ * @return array|\WP_Error Ordered steps containing text, attachment IDs, and optional recipe and group labels.
  */
 function sanitize_instruction_rows( $rows ) {
 	if ( ! is_array( $rows ) ) {
@@ -119,11 +119,12 @@ function sanitize_instruction_rows( $rows ) {
 	}
 	$clean = array();
 	foreach ( $rows as $row ) {
-		if ( ! is_array( $row ) || ! is_string( $row['text'] ?? '' ) || ! is_string( $row['group'] ?? '' ) ) {
+		if ( ! is_array( $row ) || ! is_string( $row['text'] ?? '' ) || ! is_string( $row['group'] ?? '' ) || ! is_string( $row['recipe'] ?? '' ) ) {
 			return new \WP_Error( 'invalid_steps' );
 		}
 		$text = sanitize_textarea_field( $row['text'] ?? '' );
 		$group = sanitize_text_field( $row['group'] ?? '' );
+		$recipe = sanitize_text_field( $row['recipe'] ?? '' );
 		$raw_id = $row['image_id'] ?? '0';
 		if ( ( ! is_string( $raw_id ) && ! is_int( $raw_id ) ) || ! preg_match( '/\A[0-9]+\z/', (string) $raw_id ) ) {
 			return new \WP_Error( 'invalid_steps' );
@@ -134,12 +135,12 @@ function sanitize_instruction_rows( $rows ) {
 			return new \WP_Error( 'invalid_steps' );
 		}
 		if ( '' === trim( $text ) ) {
-			if ( $image_id || '' !== $group ) {
+			if ( $image_id || '' !== $group || '' !== $recipe ) {
 				return new \WP_Error( 'invalid_steps' );
 			}
 			continue;
 		}
-		$clean[] = array( 'text' => $text, 'image_id' => $image_id, 'group' => $group );
+		$clean[] = array( 'text' => $text, 'image_id' => $image_id, 'recipe' => $recipe, 'group' => $group );
 	}
 	return $clean;
 }

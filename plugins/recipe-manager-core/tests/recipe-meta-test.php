@@ -70,7 +70,7 @@ $metadata['_rm_steps'] = array(
 );
 $steps = rm_get_recipe_steps( 7 );
 expect_same( array( 0, 1, 2, 3, 4 ), array_keys( $steps ) );
-expect_same( array( 'text' => "Cut chicken.\nSeason it.", 'image_id' => 123, 'group' => 'Chicken' ), $steps[0] );
+expect_same( array( 'text' => "Cut chicken.\nSeason it.", 'image_id' => 123, 'recipe' => '', 'group' => 'Chicken' ), $steps[0] );
 foreach ( array_slice( $steps, 1 ) as $step ) {
 	expect_same( 0, $step['image_id'] );
 	expect_same( '', $step['group'] );
@@ -114,3 +114,27 @@ foreach ( array(
 }
 expect_same( array(), \RecipeManager\Core\sanitize_ingredient_rows( array( array() ) ) );
 echo "PASS: unitless Default quantity save/read round trip and measurement validation\n";
+
+$hierarchy = array(
+ array( 'text' => 'Cut onions.', 'recipe' => ' <b>Beefsteak</b> ', 'group' => 'Prepare vegetables' ),
+ array( 'text' => 'Wash rice.', 'recipe' => 'Rice', 'group' => 'Prepare vegetables' ),
+ array( 'text' => 'Simmer.', 'group' => 'Cook' ),
+ array( 'text' => 'Serve.' ),
+);
+$metadata['_rm_steps'] = \RecipeManager\Core\sanitize_instruction_rows( $hierarchy );
+$read = rm_get_recipe_steps( 7 );
+expect_same( 4, count( $read ) );
+expect_same( 'Beefsteak', $read[0]['recipe'] );
+expect_same( 'Prepare vegetables', $read[0]['group'] );
+expect_same( 'Rice', $read[1]['recipe'] );
+expect_same( '', $read[2]['recipe'] );
+expect_same( 'Cook', $read[2]['group'] );
+expect_same( '', $read[3]['group'] );
+foreach ( array(
+ array( 'text' => '', 'recipe' => 'Rice' ),
+ array( 'text' => 'Cook.', 'recipe' => array() ),
+ array( 'text' => 'Cook.', 'group' => array() ),
+) as $invalid ) {
+ expect_same( true, \RecipeManager\Core\sanitize_instruction_rows( array( $invalid ) ) instanceof WP_Error );
+}
+echo "PASS: instruction hierarchy, legacy groups, and validation\n";

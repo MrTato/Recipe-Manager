@@ -9,11 +9,14 @@
 
 	function refreshGroups() {
 		let previousGroup = null;
+		let previousRecipe = null;
 		Array.from(rows.children).forEach(row => {
+			const recipe = row.querySelector('[data-step-field="recipe"]').value.trim();
 			const group = row.querySelector('[data-step-field="group"]').value.trim();
 			const heading = row.querySelector('[data-step-group-heading]');
-			heading.textContent = group || editor.querySelector('[data-step-ungrouped-label]').textContent;
-			heading.hidden = group === previousGroup || (!group && previousGroup === null);
+			heading.textContent = [recipe, group].filter(Boolean).join(' / ') || editor.querySelector('[data-step-ungrouped-label]').textContent;
+			heading.hidden = (recipe === previousRecipe && group === previousGroup) || (!recipe && !group && previousGroup === null);
+			previousRecipe = recipe;
 			previousGroup = group;
 		});
 
@@ -22,7 +25,7 @@
 	function validate(row) {
 		const text = row.querySelector('[data-step-field="text"]');
 		const error = row.querySelector('[data-step-error]');
-		const invalid = !text.value.trim() && (Number(row.querySelector('[data-step-field="image_id"]').value) > 0 || row.querySelector('[data-step-field="group"]').value.trim() !== '');
+		const invalid = !text.value.trim() && (Number(row.querySelector('[data-step-field="image_id"]').value) > 0 || ['recipe', 'group'].some(field => row.querySelector('[data-step-field="' + field + '"]').value.trim() !== ''));
 		text.setCustomValidity(invalid ? error.textContent : '');
 		error.hidden = !invalid || row.dataset.validationAttempted !== 'true';
 		if (!error.hidden) {
@@ -58,11 +61,11 @@
 	editor.addEventListener('input', event => {
 		const row = event.target.closest('.rm-step-row');
 		if (row) validate(row);
-		if (event.target.dataset.stepField === 'group') refreshGroups();
+		if (['recipe', 'group'].includes(event.target.dataset.stepField)) refreshGroups();
 	});
 
 	editor.addEventListener('change', event => {
-		if (event.target.dataset.stepField === 'group') {
+		if (['recipe', 'group'].includes(event.target.dataset.stepField)) {
 			validate(event.target.closest('.rm-step-row'));
 			refreshGroups();
 		}
