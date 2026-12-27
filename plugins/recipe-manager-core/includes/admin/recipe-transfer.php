@@ -134,8 +134,32 @@ function recipe_transfer_capability() {
 
 function register_recipe_transfer_ui() {
 	add_submenu_page( 'edit.php?post_type=rm_recipe', __( 'Import Recipe', 'recipe-manager-core' ), __( 'Import', 'recipe-manager-core' ), recipe_transfer_capability(), 'rm-import-recipe', __NAMESPACE__ . '\\render_recipe_import' );
+	// Keep the page registered, with its entry point on the recipe list instead.
+	remove_submenu_page( 'edit.php?post_type=rm_recipe', 'rm-import-recipe' );
 }
 add_action( 'admin_menu', __NAMESPACE__ . '\\register_recipe_transfer_ui' );
+
+function render_recipe_import_button() {
+	$screen = get_current_screen();
+	if ( ! $screen || 'edit-rm_recipe' !== $screen->id || ! current_user_can( recipe_transfer_capability() ) ) {
+		return;
+	}
+	$url = admin_url( 'edit.php?post_type=rm_recipe&page=rm-import-recipe' );
+	?>
+	<script>
+	(function () {
+		const anchor = document.querySelector('.wrap > .page-title-action') || document.querySelector('.wrap > h1');
+		if (!anchor) return;
+		const button = document.createElement('a');
+		button.className = 'page-title-action';
+		button.href = <?php echo wp_json_encode( $url, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
+		button.textContent = <?php echo wp_json_encode( __( 'Import Recipe', 'recipe-manager-core' ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
+		anchor.insertAdjacentElement('afterend', button);
+	}());
+	</script>
+	<?php
+}
+add_action( 'admin_footer-edit.php', __NAMESPACE__ . '\\render_recipe_import_button' );
 
 function register_recipe_export_box() {
 	add_meta_box( 'rm-recipe-export', __( 'Export Recipe', 'recipe-manager-core' ), __NAMESPACE__ . '\\render_recipe_export', 'rm_recipe', 'side' );
