@@ -29,6 +29,7 @@ if ( is_admin() ) {
 	require_once __DIR__ . '/includes/admin/ingredient-box.php';
 	require_once __DIR__ . '/includes/admin/instruction-box.php';
 	require_once __DIR__ . '/includes/admin/save-recipe.php';
+	require_once __DIR__ . '/includes/admin/recipe-transfer.php';
 }
 
 /**
